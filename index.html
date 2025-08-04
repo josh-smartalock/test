@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .schedule-container {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+            position: relative;
+        }
+
+        .day-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .day-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .day-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .day-circle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .day-circle.away {
+            background-color: #d3d3d3;
+        }
+
+        .day-circle.office {
+            background-color: #00c18d;
+        }
+
+        .day-circle.wfh {
+            background-color: #14b2e2;
+        }
+
+        .status-label {
+            display: none;
+        }
+
+        .options-container {
+            position: absolute;
+            top: 65px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .options-container-top {
+            position: absolute;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .options-container.active, .options-container-top.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .options-container.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .option-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transform: scale(0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .option-circle:first-child {
+            z-index: 7;
+        }
+
+        .option-circle:nth-child(2) {
+            z-index: 6;
+        }
+
+        .option-circle:last-child {
+            z-index: 5;
+        }
+
+        .option-circle:hover {
+            transform: scale(1.0);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .option-circle.away {
+            background-color: #d3d3d3;
+        }
+
+        .option-circle.office {
+            background-color: #00c18d;
+        }
+
+        .option-circle.wfh {
+            background-color: #14b2e2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="schedule-container">
+        <div class="day-column" data-day="0">
+            <div class="day-label">Mon</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle office" data-status="office">OFFICE</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="1">
+            <div class="day-label">Tue</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle office" data-status="office">OFFICE</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="2">
+            <div class="day-label">Wed</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle office" data-status="office">OFFICE</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="3">
+            <div class="day-label">Thu</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle office" data-status="office">OFFICE</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="4">
+            <div class="day-label">Fri</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle wfh" data-status="wfh">WFH</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="5">
+            <div class="day-label">Sat</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle away" data-status="away">AWAY</div>
+            <div class="options-container">
+            </div>
+        </div>
+
+        <div class="day-column" data-day="6">
+            <div class="day-label">Sun</div>
+            <div class="options-container-top">
+            </div>
+            <div class="day-circle away" data-status="away">AWAY</div>
+            <div class="options-container">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeColumn = null;
+
+        function getStatusText(status) {
+            const statusMap = {
+                'away': 'AWAY',
+                'office': 'OFFICE', 
+                'wfh': 'WFH'
+            };
+            return statusMap[status];
+        }
+
+        function getOtherStatuses(currentStatus) {
+            const allStatuses = ['away', 'office', 'wfh'];
+            return allStatuses.filter(status => status !== currentStatus);
+        }
+
+        function createOptionCircle(status) {
+            const circle = document.createElement('div');
+            circle.className = `option-circle ${status}`;
+            circle.dataset.option = status;
+            circle.textContent = getStatusText(status);
+            return circle;
+        }
+
+        function populateOptions(column) {
+            const currentStatus = column.querySelector('.day-circle').dataset.status;
+            const optionsContainerBottom = column.querySelector('.options-container');
+            const optionsContainerTop = column.querySelector('.options-container-top');
+            const otherStatuses = getOtherStatuses(currentStatus);
+            
+            // Clear existing options
+            optionsContainerBottom.innerHTML = '';
+            optionsContainerTop.innerHTML = '';
+            
+            // Add first option to bottom container
+            if (otherStatuses[0]) {
+                const optionCircle = createOptionCircle(otherStatuses[0]);
+                optionsContainerBottom.appendChild(optionCircle);
+                
+                // Add click handler
+                optionCircle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const selectedStatus = optionCircle.dataset.option;
+                    const mainCircle = column.querySelector('.day-circle');
+                    
+                    // Update main circle
+                    mainCircle.className = `day-circle ${selectedStatus}`;
+                    mainCircle.dataset.status = selectedStatus;
+                    mainCircle.textContent = getStatusText(selectedStatus);
+                    
+                    // Close options with animation
+                    setTimeout(() => {
+                        closeAllOptions();
+                    }, 150);
+                });
+            }
+            
+            // Add second option to top container
+            if (otherStatuses[1]) {
+                const optionCircle = createOptionCircle(otherStatuses[1]);
+                optionsContainerTop.appendChild(optionCircle);
+                
+                // Add click handler
+                optionCircle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const selectedStatus = optionCircle.dataset.option;
+                    const mainCircle = column.querySelector('.day-circle');
+                    
+                    // Update main circle
+                    mainCircle.className = `day-circle ${selectedStatus}`;
+                    mainCircle.dataset.status = selectedStatus;
+                    mainCircle.textContent = getStatusText(selectedStatus);
+                    
+                    // Close options with animation
+                    setTimeout(() => {
+                        closeAllOptions();
+                    }, 150);
+                });
+            }
+        }
+
+        function closeAllOptions() {
+            document.querySelectorAll('.options-container, .options-container-top').forEach(container => {
+                container.classList.remove('active');
+            });
+            document.getElementById('overlay').classList.remove('active');
+            activeColumn = null;
+        }
+
+        // Handle day circle clicks
+        document.querySelectorAll('.day-circle').forEach(circle => {
+            circle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const column = circle.closest('.day-column');
+                const optionsContainer = column.querySelector('.options-container');
+                
+                // Close other open options first
+                if (activeColumn && activeColumn !== column) {
+                    closeAllOptions();
+                }
+                
+                // Toggle current options
+                if (activeColumn === column) {
+                    closeAllOptions();
+                } else {
+                    populateOptions(column);
+                    column.querySelector('.options-container').classList.add('active');
+                    column.querySelector('.options-container-top').classList.add('active');
+                    document.getElementById('overlay').classList.add('active');
+                    activeColumn = column;
+                }
+            });
+        });
+
+        // Handle overlay click to close options
+        document.getElementById('overlay').addEventListener('click', closeAllOptions);
+
+        // Handle escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAllOptions();
+            }
+        });
+    </script>
+</body>
+</html>
